@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIO MATCH — Проверка синергии продуктов</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --green-brand: #15803d;
+      --green-dark: #14532d;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #eef5f0 0%, #e4ede7 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 580px;
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 40px rgba(20, 83, 45, 0.08);
+      border: 1px solid rgba(21, 128, 61, 0.12);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--green-brand);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #d1d5db;
+      background-color: #f9fafb;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--green-brand);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+      background-color: #fff;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .btn-random {
+      background: #ecfdf5;
+      color: var(--green-brand);
+      border: 1px solid #a7f3d0;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-random:hover {
+      background: #d1fae5;
+    }
+
+    .result {
+      padding: 18px 20px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .result-icon { font-size: 20px; line-height: 1.2; }
+
+    .status-empty {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      justify-content: center;
+      text-align: center;
+    }
+
+    .status-good {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .status-bad {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .status-neutral {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+    }
+
+    @media (max-width: 500px) {
+      .selectors { grid-template-columns: 1fr; }
+      .app-card { padding: 28px 20px; }
+      .logo { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <header class="header">
+      <div class="logo">BIO MATCH</div>
+      <p class="subtitle">Умная проверка сочетаемости и пользы продуктов</p>
+    </header>
+
+    <div class="selectors">
+      <div class="field">
+        <label for="prod1">Продукт 1</label>
+        <select id="prod1"><option value="">Выбери продукт...</option></select>
+      </div>
+      <div class="field">
+        <label for="prod2">Продукт 2</label>
+        <select id="prod2"><option value="">Выбери продукт...</option></select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-random" id="randomBtn" type="button">Случайное сочетание</button>
+    </div>
+
+    <div id="resultBox" class="result status-empty">
+      Выберите два продукта выше, чтобы узнать, как они работают вместе.
+    </div>
+  </main>
+
+  <script>
+    const rawPairs = [
+      ["шпинат", "лимон", "good", "Идеальная пара! Витамин С из лимона помогает усвоить растительное железо."],
+      ["помидор", "оливковое масло", "good", "Супер-дуэт: полезные жиры помогают усвоить ликопин из томатов."],
+      ["морковь", "сметана", "good", "Отличное сочетание: бета-каротин усваивается только вместе с жирами."],
+      ["куркума", "чёрный перец", "good", "Мощный буст: пиперин из перца усиливает пользу куркумы в десятки раз."],
+      ["гречка", "курица", "good", "Классика ПП: сложные углеводы и полноценный белок надолго дают сытость."],
+      ["рыба", "лимон", "good", "Лимонный сок нейтрализует запах и помогает лучше переварить белок."],
+      ["яйца", "шпинат", "good", "Витамин D из желтка помогает кальцию и микроэлементам из зелени усвоиться."],
+      ["овсянка", "ягоды", "good", "Клетчатка и антиоксиданты: отличный старт дня без резких скачков сахара."],
+      ["творог", "банан", "good", "Хорошо для восстановления: белок и калий работают вместе."],
+      ["брокколи", "чеснок", "good", "Отличная поддержка иммунитета: антиоксиданты усиливают действие друг друга."],
+      ["авокадо", "помидор", "good", "Жиры из авокадо в разы повышают усвоение антиоксидантов из томатов."],
+      ["зелёный чай", "лимон", "good", "Цитрус защищает катехины зелёного чая и помогает организму лучше их усвоить."],
+      ["чечевица", "болгарский перец", "good", "Витамин С из перца раскрывает пользу железа из чечевицы."],
+
+      ["кофе", "мясо", "bad", "Лучше разделить временем: танины в кофе мешают усвоению железа."],
+      ["чай", "мясо", "bad", "Подожди 40–60 минут после еды: чай снижает усвоение железа из мяса."],
+      ["кофе", "творог", "bad", "Кофеин вымывает часть кальция — лучше выпить кофе позже."],
+      ["чай", "творог", "bad", "Танины связывают кальций и мешают ему нормально усвоиться."],
+      ["молоко", "кофе", "bad", "Для многих тяжёлое сочетание: молочный белок замедляет действие кофеина и может вызывать тяжесть."],
+      ["картошка", "мясо", "bad", "Тяжело для желудка: крахмал и плотный белок перевариваются с разной скоростью."],
+      ["хлеб", "мясо", "bad", "Быстрые углеводы вместе с тяжёлым белком могут давать чувство тяжести."],
+      ["фасоль", "молоко", "bad", "Высокий риск вздутия: два разных сложных белка тяжело переваривать вместе."],
+      ["банан", "молоко", "bad", "Сытно, но тяжело для пищеварения — лучше заменить молоко на растительное или воду."],
+      ["газировка", "еда", "bad", "Сахар и газ раздражают желудок и мешают нормальному пищеварению."],
+      ["рыба", "молоко", "bad", "Два разных вида белка могут создать лишнюю нагрузку на пищеварение."],
+      ["арбуз", "дыня", "bad", "Лучше есть по отдельности: оба продукта быстро усваиваются и вместе могут вызвать дискомфорт."],
+
+      ["огурец", "помидор", "neutral", "Вкусная база для салата, но ферменты огурца частично разрушают витамин С из томатов."],
+      ["рис", "курица", "neutral", "Нормальный базовый приём пищи, но не забудь добавить овощи для клетчатки."],
+      ["яблоко", "овсянка", "neutral", "Хорошо и спокойно, хотя свежее яблоко лучше есть за 20 минут до каши."],
+      ["сыр", "помидор", "neutral", "Вкусно, но при избытке соли и кислот может задерживать воду."],
+      ["яйца", "хлеб", "neutral", "Привычный завтрак: добавь немного зелени, чтобы получилось сбалансированнее."],
+      ["орехи", "мёд", "neutral", "Очень калорийно и питательно — отлично для перекуса, но важно следить за порцией."]
+    ];
+
+    const db = new Map();
+    const productSet = new Set();
+
+    rawPairs.forEach(([a, b, status, text]) => {
+      productSet.add(a);
+      productSet.add(b);
+      db.set([a, b].sort().join("|"), { status, text });
+    });
+
+    const products = Array.from(productSet).sort((a, b) => a.localeCompare(b, "ru"));
+    const sel1 = document.getElementById("prod1");
+    const sel2 = document.getElementById("prod2");
+    const resultBox = document.getElementById("resultBox");
+
+    products.forEach(item => {
+      const label = item.charAt(0).toUpperCase() + item.slice(1);
+      sel1.add(new Option(label, item));
+      sel2.add(new Option(label, item));
+    });
+
+    function checkSynergy() {
+      const p1 = sel1.value;
+      const p2 = sel2.value;
+
+      if (!p1 || !p2) {
+        resultBox.className = "result status-empty";
+        resultBox.textContent = "Выберите два продукта выше, чтобы узнать, как они работают вместе.";
+        return;
+      }
+
+      if (p1 === p2) {
+        resultBox.className = "result status-neutral";
+        resultBox.innerHTML = `<span class="result-icon">ℹ️</span><span>Ты выбрала один и тот же продукт дважды — попробуй сравнить его с чем-то другим!</span>`;
+        return;
+      }
+
+      const match = db.get([p1, p2].sort().join("|"));
+      if (match) {
+        const icons = { good: "✅", bad: "⚠️", neutral: "ℹ️" };
+        resultBox.className = `result status-${match.status}`;
+        resultBox.innerHTML = `<span class="result-icon">${icons[match.status]}</span><span>${match.text}</span>`;
+      } else {
+        resultBox.className = "result status-neutral";
+        resultBox.innerHTML = `<span class="result-icon">ℹ️</span><span>Эта пара пока в нейтральной зоне: вредного конфликта нет, но особой суперсилы тоже.</span>`;
+      }
+    }
+
+    sel1.addEventListener("change", checkSynergy);
+    sel2.addEventListener("change", checkSynergy);
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const randomPair = rawPairs[Math.floor(Math.random() * rawPairs.length)];
+      sel1.value = randomPair[0];
+      sel2.value = randomPair[1];
+      checkSynergy();
+    });
+  </script>
+</body>
+</html>
